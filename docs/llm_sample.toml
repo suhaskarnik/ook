@@ -1,0 +1,38 @@
+# LLM configuration for OOK.
+#
+# Place this file at /app/config/llm.toml inside the container, or pass its
+# path to LoadLLMConfig at startup.
+#
+# API keys are NOT stored here — inject them via environment variables or
+# Docker secrets:
+#
+#   GEMINI_API_KEY      (or GEMINI_API_KEY_FILE for Docker secrets)
+#   GROQ_API_KEY        (or GROQ_API_KEY_FILE for Docker secrets)
+
+# models lists the LLM models to try, in priority order.
+# The first model is used unless it is unavailable or quota is exhausted,
+# at which point the next model is tried.
+#
+# Gemini free-tier model (primary):
+#   gemini-2.0-flash
+#
+# Groq free-tier fallback:
+#   llama-3.3-70b-versatile
+models = ["gemini-2.0-flash", "llama-3.3-70b-versatile"]
+
+# budget_usd is the maximum estimated spend per agent run, in US dollars.
+# Set to 0.00 to rely entirely on free-tier models with no paid fallback.
+budget_usd = 0.00
+
+[logging]
+# file_level controls the minimum severity written to /var/log/ook/ook.log.
+# Keeping this at INFO ensures normal operation is captured in the log file
+# without filling disk with debug noise.
+# Valid values: DEBUG | INFO | WARN | ERROR
+file_level  = "INFO"
+
+# stdio_level controls the minimum severity written to stdout.
+# WARN is a sensible default for a daemon: keeps console quiet during normal
+# operation while surfacing problems immediately.
+# Valid values: DEBUG | INFO | WARN | ERROR
+stdio_level = "WARN"

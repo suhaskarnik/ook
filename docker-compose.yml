@@ -1,0 +1,30 @@
+services:
+  tagger:
+    build:
+      context: .
+      dockerfile: docker/tagger/Dockerfile
+    environment:
+      # Linkwarden connection — use Docker secrets or plain env vars.
+      LINKWARDEN_URL: ${LINKWARDEN_URL}
+      LINKWARDEN_API_KEY: ${LINKWARDEN_API_KEY}
+      # LLM API keys — prefer _FILE variants for Docker secrets.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_KEY_FILE: ${GEMINI_API_KEY_FILE:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_API_KEY_FILE: ${GROQ_API_KEY_FILE:-}
+    volumes:
+      # Mount config directory containing llm.toml
+      - ./config:/app/config:ro
+      # Mount prompts directory containing tagging.md
+      - ./prompts:/app/prompts:ro
+      # Persist log file across container runs.
+      # The host directory must exist and be writable by the container user
+      # (UID 1000 in the tagger image). Create it once on the host:
+      #   mkdir -p ./log && chown 1000:1000 ./log
+      - ./log:/var/log/ook
+    restart: "no"
+    # Run daily via an external cron job or container scheduler:
+    #   docker compose run --rm tagger
+    #
+    # Example crontab entry:
+    #   0 3 * * * cd /opt/ook && docker compose run --rm tagger >> /var/log/ook-tagger.log 2>&1
